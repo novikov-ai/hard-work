@@ -8,7 +8,7 @@ type Writer interface {
 }
 ```
 
-Одна сигнатура, и все три паттерна уже есть в stdlib:
+Одна сигнатура, и все три паттерна:
 
 | Паттерн | Реализация |
 |---|---|
@@ -16,7 +16,7 @@ type Writer interface {
 | Composite | `io.MultiWriter(w1, w2, ...)` |
 | Decorator | `bufio.Writer`, `gzip.Writer`, `io.TeeReader` (для Reader) |
 
-Типичный прод-кейс: писать логи одновременно в stdout и в файл с ротацией, а в тестах молчать.
+Пример: писать логи одновременно в stdout и в файл с ротацией, а в тестах ничего не делать.
 
 ```go
 var w io.Writer = io.MultiWriter(os.Stdout, rotatingFile) // Composite
@@ -115,13 +115,3 @@ type objectPutter interface {
 Теперь Null Object, Decorator (ретраи, метрики) и мок тривиальны, а Composite хотя бы осмыслен (например, запись в два бакета).
 
 **Вывод:** размер интерфейса напрямую определяет возможность композиции. ISP здесь не «красота», а условие, при котором вообще можно построить Composite.
-
----
-
-## Итог
-
-| Интерфейс | Null Object | Composite | Decorator | Оценка |
-|---|---|---|---|---|
-| `io.Writer` | `io.Discard` | `io.MultiWriter` | `bufio`, `gzip` | хороший |
-| `http.RoundTripper` | identity middleware | `Chain` | retry, tracing, auth | хороший |
-| `s3iface.S3API` | непонятно | неоднозначно | громоздко | плохой |
